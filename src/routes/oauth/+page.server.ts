@@ -11,7 +11,8 @@ export const load = (async ({ url, cookies }) => {
         startOAuthFlow(cookies)
     else if (params.error)
         handleOAuthError(params.error)
-    else if (isValidOAuthRedirect(params.state, cookies.get('state'))) {}
+    else if (isValidOAuthRedirect(params.state, cookies.get('state')))
+        handleSuccessfulOAuth(params.code, cookies)
 }) satisfies PageServerLoad
 
 // Helper function to check if OAuth flow hasn't been started.
@@ -67,4 +68,16 @@ const isValidOAuthRedirect = (OAuthState: string | undefined, sessionState: stri
         return false
     }
     return true
+}
+
+// Handles the successful OAuth redirect: fetches the tokens and logs them.
+const handleSuccessfulOAuth = async (oauthCode: string, cookies: Cookies): Promise<void> => {
+    cookies.delete('state', { path: '/' })
+    try {
+        const { tokens } = await oauth2Client.getToken(oauthCode)
+        // oauth2Client.setCredentials(tokens)  // TODO: set credentials before calling the API
+        console.log('OAuth Tokens:', tokens)
+    } catch (error) {
+        console.error('Error fetching OAuth tokens:', error)
+    }
 }
