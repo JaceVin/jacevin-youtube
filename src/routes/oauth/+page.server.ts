@@ -75,9 +75,19 @@ const handleSuccessfulOAuth = async (oauthCode: string, cookies: Cookies): Promi
     cookies.delete('state', { path: '/' })
     try {
         const { tokens } = await oauth2Client.getToken(oauthCode)
-        // oauth2Client.setCredentials(tokens)  // TODO: set credentials before calling the API
+        // oauth2Client.setCredentials(tokens)  // TODO: set credentials before calling the API.
+        // const expiryDate = convertExpiryDateToDate(tokens.expiry_date as number)  // Assertion from type number | null | undefined
         console.log('OAuth Tokens:', tokens)
     } catch (error) {
         console.error('Error fetching OAuth tokens:', error)
     }
+}
+
+// NOTE: Using formatted expiry date.
+const convertExpiryDateToDate = (expiryDate: number) => {
+    if (isNaN(expiryDate)) return expiryDate
+    const formattedExpiryDate = new Date(expiryDate)
+    // console.log(formattedExpiryDate)
+    // console.log(formattedExpiryDate.toLocaleString())
+    return formattedExpiryDate
 }
