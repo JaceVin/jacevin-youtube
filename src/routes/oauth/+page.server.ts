@@ -1,9 +1,27 @@
 import type { PageServerLoad } from './$types'
+import type { Cookies } from '@sveltejs/kit'
 import { redirect } from '@sveltejs/kit'
 import oauth2Client from '$lib/oauth2Client'
+import crypto from 'crypto'
 
-export const load = (async () => {
+export const load = (async ({ url, cookies }) => {
+    const params = Object.fromEntries(url.searchParams.entries())
+
+    if (notOAuthFlowStarted(params))
+        startOAuthFlow(cookies)
 }) satisfies PageServerLoad
+
+// Helper function to check if OAuth flow hasn't been started.
+const notOAuthFlowStarted = (params: Record<string, string>): boolean => {
+    return Object.keys(params).length === 0
+}
+
+// Starts the OAuth flow: generates a random state and redirects to the OAuth URL.
+const startOAuthFlow = (cookies: Cookies) => {
+    const state = crypto.randomBytes(32).toString('hex')  // Generate a secure random state value.
+    cookies.set('state', state, { path: '/' })
+    redirectToOAuth(state)
+}
 
 // Redirects to Google's OAuth page to begin authentication.
 const redirectToOAuth = (state: string): void => {
