@@ -9,6 +9,8 @@ export const load = (async ({ url, cookies }) => {
 
     if (notOAuthFlowStarted(params))
         startOAuthFlow(cookies)
+    else if (params.error)
+        handleOAuthError(params.error)
 }) satisfies PageServerLoad
 
 // Helper function to check if OAuth flow hasn't been started.
@@ -36,4 +38,13 @@ const redirectToOAuth = (state: string): void => {
         state  // Include the state parameter to reduce the risk of CSRF attacks.
     })
     redirect(302, authorizationUrl)  // Use the generated URL to request access from Google's OAuth 2.0 server.
+}
+
+// Handle errors from OAuth flow.
+const handleOAuthError = (error: string): void => {
+    switch (error) {
+        default:
+            console.error('An unexpected error occurred: ' + error)
+            break
+    }
 }
