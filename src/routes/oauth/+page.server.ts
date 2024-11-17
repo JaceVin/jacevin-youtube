@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types'
+import { redirect } from '@sveltejs/kit'
 import oauth2Client from '$lib/oauth2Client'
 
 export const load = (async () => {
@@ -16,4 +17,5 @@ const redirectToOAuth = (state: string): void => {
         include_granted_scopes: true,  // Enable incremental authorization. Recommended as a best practice.
         state  // Include the state parameter to reduce the risk of CSRF attacks.
     })
+    redirect(302, authorizationUrl)  // Use the generated URL to request access from Google's OAuth 2.0 server.
 }
