@@ -11,6 +11,7 @@ export const load = (async ({ url, cookies }) => {
         startOAuthFlow(cookies)
     else if (params.error)
         handleOAuthError(params.error)
+    else if (isValidOAuthRedirect(params.state, cookies.get('state'))) {}
 }) satisfies PageServerLoad
 
 // Helper function to check if OAuth flow hasn't been started.
@@ -43,8 +44,27 @@ const redirectToOAuth = (state: string): void => {
 // Handle errors from OAuth flow.
 const handleOAuthError = (error: string): void => {
     switch (error) {
+        case 'state_mismatch':
+            console.error('OAuth Error: State mismatch during OAuth redirect.')
+            break
+        case 'state_missing':
+            console.error('OAuth Error: State missing in OAuth redirect.')
+            break
         default:
             console.error('An unexpected error occurred: ' + error)
             break
     }
+}
+
+// Validates if the state from the URL matches the one stored in the cookies.
+const isValidOAuthRedirect = (OAuthState: string | undefined, sessionState: string | undefined) => {
+    if (!OAuthState) {
+        handleOAuthError('state_missing')
+        return false
+    }
+    if (sessionState !== OAuthState) {
+        handleOAuthError('state_mismatch')
+        return false
+    }
+    return true
 }
