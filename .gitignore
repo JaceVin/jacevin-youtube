@@ -32,4 +32,8 @@ vite.config.ts.timestamp-*
 .runtimeconfig.json
 .firebase/
 
+### Manually Added ###
+**/firebase.config.ts
+
+
 # End of https://www.toptal.com/developers/gitignore/api/firebase
